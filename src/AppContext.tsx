@@ -31,7 +31,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = (username: string, password: string) => {
-    const foundUser = data.users.find(u => u.username === username && u.password === password);
+    const lowerUsername = username.toLowerCase();
+    const foundUser = data.users.find(u => u.username.toLowerCase() === lowerUsername && u.password === password);
     if (foundUser) {
       const { password, ...userWithoutPass } = foundUser;
       setUser(userWithoutPass as User);

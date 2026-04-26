@@ -12,13 +12,14 @@ export default function UsersPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [selectedUser, setSelectedUser] = useState<Partial<UserType>>({});
 
+  const { updateData } = useApp();
+
   useEffect(() => {
-    const data = getStorageData();
     setUsers(data.users);
     const loggedInId = localStorage.getItem('umkm_user_id');
     const loggedInUser = data.users.find(u => u.id === loggedInId);
     setCurrentUser(loggedInUser || null);
-  }, []);
+  }, [data.users]);
 
   const handleSaveUser = async () => {
     if (!selectedUser.username || !selectedUser.role) {
@@ -26,7 +27,6 @@ export default function UsersPage() {
       return;
     }
 
-    const data = getStorageData();
     let updatedUsers = [...data.users];
 
     if (isEditing && selectedUser.id) {
@@ -35,7 +35,7 @@ export default function UsersPage() {
     } else {
       const newUser: UserType = {
         id: generateId(),
-        username: selectedUser.username as string,
+        username: (selectedUser.username as string).toLowerCase(),
         password: selectedUser.password || '123456', // default password
         role: selectedUser.role as any,
         fullName: selectedUser.fullName || selectedUser.username || ''
@@ -44,14 +44,13 @@ export default function UsersPage() {
       logActivity(currentUser?.id || 'sys', currentUser?.username || 'System', 'ADD_USER', 'USERS', `Added new user: ${newUser.username}`);
     }
 
-    const newData = { ...data, users: updatedUsers };
-    saveStorageData(newData);
-    setUsers(updatedUsers);
+    updateData({ users: updatedUsers });
     setIsEditing(false);
     setSelectedUser({});
     
     // Auto sync to cloud
-    await syncToCloud(newData);
+    const { syncToCloud } = await import('../lib/storage');
+    await syncToCloud({ ...data, users: updatedUsers });
   };
 
   const handleDeleteUser = async (id: string, username: string) => {
@@ -62,15 +61,12 @@ export default function UsersPage() {
 
     if (!confirm(`Hapus user ${username}?`)) return;
 
-    const data = getStorageData();
     const updatedUsers = data.users.filter(u => u.id !== id);
-    const newData = { ...data, users: updatedUsers };
-    
-    saveStorageData(newData);
-    setUsers(updatedUsers);
+    updateData({ users: updatedUsers });
     logActivity(currentUser?.id || 'sys', currentUser?.username || 'System', 'DELETE_USER', 'USERS', `Deleted user: ${username}`);
     
-    await syncToCloud(newData);
+    const { syncToCloud } = await import('../lib/storage');
+    await syncToCloud({ ...data, users: updatedUsers });
   };
 
   const filteredUsers = users.filter(u => 

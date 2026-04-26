@@ -21,12 +21,19 @@ export default function LoginPage() {
     setError('');
 
     setTimeout(() => {
-      const success = login(username, password);
+      const success = login(username.trim(), password.trim());
       if (!success) {
         setError('Username atau password salah.');
         setLoading(false);
       }
     }, 800);
+  };
+
+  const handleReset = () => {
+    if (confirm('Reset semua data ke pengaturan awal? Semua data lokal akan terhapus.')) {
+      localStorage.clear();
+      window.location.reload();
+    }
   };
 
   return (
@@ -41,7 +48,13 @@ export default function LoginPage() {
         className="max-w-md w-full bg-bg-card p-12 border border-border-dim relative z-10"
       >
         <div className="text-center mb-12">
-          <div className="w-16 h-16 bg-bg-side border border-border-dim text-brand-500 flex items-center justify-center mx-auto mb-6">
+          <div 
+            className="w-16 h-16 bg-bg-side border border-border-dim text-brand-500 flex items-center justify-center mx-auto mb-6 cursor-pointer"
+            onClick={(e) => {
+              if (e.detail === 3) handleReset();
+            }}
+            title="Klik 3x untuk reset data"
+          >
             <Factory className="w-8 h-8" />
           </div>
           <h1 className="text-[20px] font-bold text-text-stark mb-2 uppercase tracking-[0.3em]">PRX MANUFACTURING</h1>
@@ -80,13 +93,22 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <motion.div 
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="p-4 bg-[#8e3e3e]/10 border border-[#8e3e3e]/20 text-[#8e3e3e] text-[10px] text-center font-bold tracking-widest uppercase"
-            >
-              {error}
-            </motion.div>
+            <div className="space-y-4">
+              <motion.div 
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="p-4 bg-[#8e3e3e]/10 border border-[#8e3e3e]/20 text-[#8e3e3e] text-[10px] text-center font-bold tracking-widest uppercase"
+              >
+                {error}
+              </motion.div>
+              <button 
+                type="button"
+                onClick={handleReset}
+                className="w-full text-[9px] text-[#444] uppercase font-bold hover:text-brand-500 transition-colors"
+              >
+                Lupa Password atau Data Eror? Reset Data Sistem
+              </button>
+            </div>
           )}
 
           <button
@@ -111,7 +133,7 @@ export default function LoginPage() {
             </div>
             <div className="bg-bg-deep p-3 border border-border-dim">
               <span className="block text-[#555] mb-1">LVL: OPERATOR</span>
-              <code className="text-brand-400">op / op123</code>
+              <code className="text-brand-400">operator / operator123</code>
             </div>
           </div>
         </div>

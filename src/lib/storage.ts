@@ -9,7 +9,7 @@ import {
 } from '../types';
 import { generateId } from './utils';
 
-const STORAGE_KEY = 'umkm_production_v1';
+const STORAGE_KEY = 'umkm_manufacturing_v2';
 const GAS_URL = import.meta.env.VITE_GAS_URL;
 
 const DEFAULT_DATA: AppData = {
@@ -95,12 +95,33 @@ const DEFAULT_DATA: AppData = {
 };
 
 export function getStorageData(): AppData {
-  const data = localStorage.getItem(STORAGE_KEY);
-  if (!data) {
+  try {
+    const dataStr = localStorage.getItem(STORAGE_KEY);
+    if (!dataStr || dataStr === 'undefined' || dataStr === 'null') {
+      saveStorageData(DEFAULT_DATA);
+      return DEFAULT_DATA;
+    }
+    
+    const data = JSON.parse(dataStr) as AppData;
+    
+    // Ensure we always have the minimum required structure
+    if (!data || typeof data !== 'object') {
+      saveStorageData(DEFAULT_DATA);
+      return DEFAULT_DATA;
+    }
+
+    // Ensure we always have at least the default admin if users is missing or empty
+    if (!data.users || !Array.isArray(data.users) || data.users.length === 0) {
+      data.users = DEFAULT_DATA.users;
+      saveStorageData(data);
+    }
+    
+    return data;
+  } catch (error) {
+    console.error('Corruption in LocalStorage detected, resetting...', error);
     saveStorageData(DEFAULT_DATA);
     return DEFAULT_DATA;
   }
-  return JSON.parse(data);
 }
 
 export function saveStorageData(data: AppData) {
