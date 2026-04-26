@@ -44,6 +44,7 @@ const MENU_ITEMS: MenuItem[] = [
   { id: 'purchase', label: 'Pembelian', icon: ShoppingCart, roles: ['Admin', 'Owner', 'Gudang'] },
   { id: 'suppliers', label: 'Supplier', icon: Users, roles: ['Admin', 'Owner', 'Gudang'] },
   { id: 'reports', label: 'Laporan', icon: FileText, roles: ['Admin', 'Owner'] },
+  { id: 'users', label: 'User', icon: Users, roles: ['Admin', 'Owner'] },
   { id: 'settings', label: 'Pengaturan', icon: Settings, roles: ['Admin', 'Owner'] },
 ];
 

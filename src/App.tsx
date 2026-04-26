@@ -23,6 +23,7 @@ import PurchasePage from './pages/PurchasePage';
 import SuppliersPage from './pages/SuppliersPage';
 import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
+import UsersPage from './pages/UsersPage';
 import { AnimatePresence, motion } from 'motion/react';
 
 function AppContent() {
@@ -44,6 +45,7 @@ function AppContent() {
       case 'purchase': return <PurchasePage />;
       case 'suppliers': return <SuppliersPage />;
       case 'reports': return <ReportsPage />;
+      case 'users': return <UsersPage />;
       case 'settings': return <SettingsPage />;
       default: return <Dashboard />;
     }
